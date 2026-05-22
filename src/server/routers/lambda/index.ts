@@ -51,6 +51,7 @@ import { notificationRouter } from './notification';
 import { oauthDeviceFlowRouter } from './oauthDeviceFlow';
 import { pluginRouter } from './plugin';
 import { ragEvalRouter } from './ragEval';
+import { ragFlowRouter } from './ragflow';
 import { recentRouter } from './recent';
 import { searchRouter } from './search';
 import { sessionRouter } from './session';
@@ -112,6 +113,7 @@ export const lambdaRouter = router({
   oauthDeviceFlow: oauthDeviceFlowRouter,
   plugin: pluginRouter,
   ragEval: ragEvalRouter,
+  ragflow: ragFlowRouter,
   recent: recentRouter,
   search: searchRouter,
   session: sessionRouter,
