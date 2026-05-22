@@ -48,6 +48,7 @@ import { type ChatStore } from '@/store/chat/store';
 import { getCompressionCandidateMessageIds } from '@/store/chat/utils/compression';
 import { messageMapKey } from '@/store/chat/utils/messageMapKey';
 import { getFileStoreState } from '@/store/file/store';
+import { useRagFlowStore } from '@/store/ragflow';
 import { sleep } from '@/utils/sleep';
 
 import { StreamingHandler } from './StreamingHandler';
@@ -281,6 +282,19 @@ export const createAgentExecutors = (context: {
 
         // Associate the assistant message with the operation for UI loading states
         context.get().associateMessageWithOperation(assistantMessageId, context.operationId);
+
+        // Attach RAGFlow chunks if available
+        const ragFlowState = useRagFlowStore.getState();
+        if (ragFlowState.ragFlowSearchResults && ragFlowState.ragFlowSearchResults.length > 0) {
+          context.get().internal_dispatchMessage(
+            {
+              id: assistantMessageId,
+              type: 'updateMessage',
+              value: { ragFlowChunks: ragFlowState.ragFlowSearchResults },
+            },
+            { operationId: context.operationId },
+          );
+        }
       }
 
       log(`${stagePrefix} Created assistant message, id: %s`, assistantMessageId);

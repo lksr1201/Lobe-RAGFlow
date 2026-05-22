@@ -10,11 +10,12 @@ import DisplayContent from '../../components/DisplayContent';
 import FileChunks from '../../components/FileChunks';
 import ImageFileListViewer from '../../components/ImageFileListViewer';
 import IntentUnderstanding from '../../components/IntentUnderstanding';
+import RAGFlowChunks from '../../components/RAGFlowChunks';
 import Reasoning from '../../components/Reasoning';
 import SearchGrounding from '../../components/SearchGrounding';
 
 const MessageContent = memo<UIChatMessage>(
-  ({ id, tools, content, chunksList, search, imageList, metadata, ...props }) => {
+  ({ id, tools, content, chunksList, ragFlowChunks, search, imageList, metadata, ...props }) => {
     const { drawer, markdownProps } = useMarkdown(id);
     // Use ConversationStore instead of ChatStore
     const generating = useConversationStore(messageStateSelectors.isMessageGenerating(id));
@@ -36,6 +37,7 @@ const MessageContent = memo<UIChatMessage>(
       (!props.reasoning && isReasoning);
 
     const showFileChunks = !!chunksList && chunksList.length > 0;
+    const showRagFlowChunks = !!ragFlowChunks && ragFlowChunks.length > 0;
 
     if (isCollapsed) return <CollapsedMessage content={content} id={id} />;
 
@@ -51,6 +53,7 @@ const MessageContent = memo<UIChatMessage>(
           />
         )}
         {showFileChunks && <FileChunks data={chunksList} />}
+        {showRagFlowChunks && <RAGFlowChunks data={ragFlowChunks} />}
         {showReasoning && <Reasoning {...props.reasoning} id={id} />}
         {isIntentUnderstanding ? (
           <IntentUnderstanding />
