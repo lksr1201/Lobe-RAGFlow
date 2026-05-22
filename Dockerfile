@@ -67,6 +67,9 @@ ENV NEXT_PUBLIC_ANALYTICS_UMAMI="${NEXT_PUBLIC_ANALYTICS_UMAMI}" \
 # Node
 ENV NODE_OPTIONS="--max-old-space-size=8192"
 
+# Use GitHub mirror for ffmpeg-static binary download (GitHub is slow/blocked in some regions)
+ENV FFMPEG_BINARIES_URL="https://gh-proxy.com/https://github.com/eugeneware/ffmpeg-static/releases/download"
+
 WORKDIR /app
 
 COPY package.json pnpm-workspace.yaml ./
