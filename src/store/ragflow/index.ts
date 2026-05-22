@@ -25,12 +25,14 @@ export interface RagFlowSearchChunk {
 // ─── State ────────────────────────────────────────────────────────────────────
 
 export interface RagFlowState {
+  ragFlowSearchError: string | null;
   ragFlowSearchResults: RagFlowSearchChunk[];
   ragFlowSelectedIds: string[];
 }
 
 export interface RagFlowAction {
   clearRagFlowSelection: () => void;
+  setRagFlowSearchError: (error: string | null) => void;
   toggleRagFlowDataset: (id: string, enabled: boolean) => void;
   useFetchRagFlowDatasets: () => SWRResponse<RagFlowDataset[]>;
 }
@@ -38,6 +40,7 @@ export interface RagFlowAction {
 const FETCH_RAGFLOW_DATASETS_KEY = 'FETCH_RAGFLOW_DATASETS';
 
 const initialState: RagFlowState = {
+  ragFlowSearchError: null,
   ragFlowSelectedIds: [],
   ragFlowSearchResults: [],
 };
@@ -51,7 +54,15 @@ const store: StateCreator<RagFlowState & RagFlowAction, [['zustand/devtools', ne
   ...initialState,
 
   clearRagFlowSelection: () => {
-    set({ ragFlowSelectedIds: [], ragFlowSearchResults: [] }, false, 'clearRagFlowSelection');
+    set(
+      { ragFlowSearchError: null, ragFlowSearchResults: [], ragFlowSelectedIds: [] },
+      false,
+      'clearRagFlowSelection',
+    );
+  },
+
+  setRagFlowSearchError: (error) => {
+    set({ ragFlowSearchError: error }, false, 'setRagFlowSearchError');
   },
 
   toggleRagFlowDataset: (id, enabled) => {

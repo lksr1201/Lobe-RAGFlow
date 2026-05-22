@@ -28,6 +28,7 @@ import type {
   UserMemoryData,
 } from '@lobechat/context-engine';
 import { MessagesEngine, resolveTopicReferences } from '@lobechat/context-engine';
+import type { RAGFlowSearchResult } from '@lobechat/prompts';
 import { historySummaryPrompt } from '@lobechat/prompts';
 import type {
   OpenAIChatMessage,
@@ -41,6 +42,7 @@ import { isCanUseFC } from '@/helpers/isCanUseFC';
 import { VARIABLE_GENERATORS } from '@/helpers/parserPlaceholder';
 import { lambdaClient } from '@/libs/trpc/client';
 import { notebookService } from '@/services/notebook';
+import { ragFlowService } from '@/services/ragflow';
 import { getAgentStoreState } from '@/store/agent';
 import { agentChatConfigSelectors, agentSelectors } from '@/store/agent/selectors';
 import { getChatGroupStoreState } from '@/store/agentGroup';
@@ -48,6 +50,7 @@ import { agentGroupSelectors } from '@/store/agentGroup/selectors';
 import { getAiInfraStoreState } from '@/store/aiInfra';
 import { getChatStoreState } from '@/store/chat';
 import { topicSelectors } from '@/store/chat/selectors';
+import { useRagFlowStore } from '@/store/ragflow';
 import { getToolStoreState } from '@/store/tool';
 import {
   builtinToolSelectors,
@@ -307,6 +310,72 @@ export const contextEngineering = async ({
   const knowledgeBases = agentKnowledgeBases
     .filter((kb) => kb.enabled)
     .map((kb) => ({ description: kb.description, id: kb.id, name: kb.name }));
+
+  // Resolve RAGFlow search results if datasets are selected
+  const ragFlowState = useRagFlowStore.getState();
+  const ragFlowSelectedIds = ragFlowState.ragFlowSelectedIds;
+  let ragFlowResults: RAGFlowSearchResult[] | undefined;
+
+  if (ragFlowSelectedIds.length > 0) {
+    // Extract the last user message as the search query
+    const lastUserMessage = messages.findLast((m) => m.role === 'user');
+
+    if (lastUserMessage?.content) {
+      const searchQuery =
+        typeof lastUserMessage.content === 'string'
+          ? lastUserMessage.content
+          : JSON.stringify(lastUserMessage.content);
+
+      const doSearch = async () =>
+        ragFlowService.search({
+          datasetIds: ragFlowSelectedIds,
+          question: searchQuery,
+          topK: 5,
+        });
+
+      let searchResponse: Awaited<ReturnType<typeof ragFlowService.search>> | undefined;
+      let lastError: unknown;
+
+      // Retry once on transient errors (network / timeout)
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          searchResponse = await doSearch();
+          break;
+        } catch (error) {
+          lastError = error;
+          log('RAGFlow search attempt %d failed: %O', attempt + 1, error);
+          if (attempt === 0) {
+            // Brief backoff before retry
+            await new Promise((r) => setTimeout(r, 2000));
+          }
+        }
+      }
+
+      if (!searchResponse) {
+        log('RAGFlow search failed after retries, storing error for UI');
+        ragFlowState.setRagFlowSearchError?.(
+          lastError instanceof Error ? lastError.message : 'RAGFlow search failed',
+        );
+      } else {
+        // Clear any previous error on success
+        ragFlowState.setRagFlowSearchError?.(null);
+
+        if (searchResponse.chunks && searchResponse.chunks.length > 0) {
+          ragFlowResults = searchResponse.chunks.map((chunk) => ({
+            chunkId: chunk.chunk_id,
+            content: chunk.content_with_weight,
+            docId: chunk.doc_id,
+            docName: chunk.docnm_kwd,
+            similarity: chunk.similarity,
+          }));
+          log('RAGFlow search returned %d chunks', ragFlowResults.length);
+
+          // Store results for citation UI
+          ragFlowState.ragFlowSearchResults = ragFlowResults;
+        }
+      }
+    }
+  }
 
   // Resolve user memories: topic memories and user persona are independent layers
   // Both functions now read from cache only (no network requests) to avoid blocking sendMessage
@@ -660,6 +729,8 @@ export const contextEngineering = async ({
       fileContents,
       knowledgeBases,
     },
+    // RAGFlow search results injection
+    ragFlow: ragFlowResults ? { results: ragFlowResults } : undefined,
     agentDocuments,
 
     // Messages

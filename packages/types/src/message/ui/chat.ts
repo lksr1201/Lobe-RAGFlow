@@ -1,3 +1,5 @@
+import type { RAGFlowSearchResult } from '@lobechat/prompts';
+
 import type { GroundingSearch } from '../../search';
 import type { ThreadStatus } from '../../topic/thread';
 import type {
@@ -242,6 +244,7 @@ export interface UIChatMessage {
    * quoted other message's id
    */
   quotaId?: string;
+  ragFlowChunks?: RAGFlowSearchResult[];
   ragQuery?: string | null;
   ragQueryId?: string | null;
   ragRawQuery?: string | null;

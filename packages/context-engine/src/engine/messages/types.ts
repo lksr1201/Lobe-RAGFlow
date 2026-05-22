@@ -1,5 +1,10 @@
 /* eslint-disable perfectionist/sort-interfaces */
-import type { FileContent, KnowledgeBaseInfo, PageContentContext } from '@lobechat/prompts';
+import type {
+  FileContent,
+  KnowledgeBaseInfo,
+  PageContentContext,
+  RAGFlowSearchResult,
+} from '@lobechat/prompts';
 import type {
   RuntimeInitialContext,
   RuntimeSelectedSkill,
@@ -48,6 +53,16 @@ export interface KnowledgeConfig {
   fileContents?: FileContent[];
   /** Knowledge base metadata to inject */
   knowledgeBases?: KnowledgeBaseInfo[];
+}
+
+/**
+ * RAGFlow context configuration for injecting search results
+ */
+export interface RAGFlowContextConfig {
+  /** Citation index offset (e.g. when web search citations come first) */
+  citationOffset?: number;
+  /** RAGFlow search results to inject */
+  results?: RAGFlowSearchResult[];
 }
 
 /**
@@ -254,6 +269,8 @@ export interface MessagesEngineParams {
   // ========== Knowledge ==========
   /** Knowledge configuration */
   knowledge?: KnowledgeConfig;
+  /** RAGFlow search results for context injection */
+  ragFlow?: RAGFlowContextConfig;
   /** Agent document configuration for context injection */
   agentDocuments?: AgentContextDocument[];
 

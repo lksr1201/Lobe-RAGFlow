@@ -46,6 +46,7 @@ import {
   PageEditorContextInjector,
   PageSelectionsInjector,
   PlanInjector,
+  RagFlowInjector,
   SelectedSkillInjector,
   SkillContextProvider,
   SystemDateProvider,
@@ -145,6 +146,7 @@ export class MessagesEngine {
       historySummary,
       formatHistorySummary,
       knowledge,
+      ragFlow,
       skillsConfig,
       selectedSkills,
       selectedTools,
@@ -292,6 +294,11 @@ export class MessagesEngine {
       new KnowledgeInjector({
         fileContents: knowledge?.fileContents,
         knowledgeBases: knowledge?.knowledgeBases,
+      }),
+      // RAGFlow search results
+      new RagFlowInjector({
+        citationOffset: ragFlow?.citationOffset,
+        results: ragFlow?.results,
       }),
       // Agent documents → before first user message
       new AgentDocumentContextInjector(agentDocConfig),

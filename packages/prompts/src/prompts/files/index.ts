@@ -6,6 +6,8 @@ import { videosPrompts } from './video';
 
 export type { KnowledgeBaseInfo, PromptKnowledgeOptions } from './knowledgeBase';
 export { promptAgentKnowledge } from './knowledgeBase';
+export type { RAGFlowSearchResult } from './ragFlow';
+export { formatRAGFlowPrompt } from './ragFlow';
 
 export const filesPrompts = ({
   imageList,
