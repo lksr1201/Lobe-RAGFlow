@@ -1,0 +1,72 @@
+{
+  "stories": [
+    {
+      "id": "US-001",
+      "title": "Backend Infrastructure: env config, REST client, RagFlowService, TRPC router",
+      "priority": 1,
+      "passes": true,
+      "acceptanceCriteria": [
+        "src/config/ragflow.ts exists with RAGFLOW_API_URL (z.string().url().optional()) and RAGFLOW_API_TOKEN (z.string().optional()) using @t3-oss/env-nextjs",
+        "src/server/globalConfig/index.ts imports ragFlowEnv and adds ragFlow: { apiUrl, enabled } to GlobalServerConfig",
+        "src/server/services/ragflow/client.ts implements listDatasets() and searchDatasets() with Bearer token auth, 10s timeout, and { success, data?, error? } return shape",
+        "src/server/services/ragflow/index.ts exports RagFlowService class with getDatasets(), search(), and isEnabled() methods",
+        "src/server/services/ragflow/index.test.ts has unit tests covering listDatasets, search, error handling, and isEnabled",
+        "src/server/routers/lambda/ragflow.ts defines listDatasets and search procedures using authedProcedure (without serverDatabase middleware)",
+        "src/server/routers/lambda/_app.ts registers ragflow: ragFlowRouter",
+        "TypeScript compiles with no errors for all new files (verified via lsp_diagnostics)"
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Frontend State & UI: service wrapper, stores, Plus menu submenu, activation indicator, i18n",
+      "priority": 2,
+      "passes": true,
+      "acceptanceCriteria": [
+        "src/services/ragflow.ts exports ragFlowService with listDatasets() and search() wrapping lambdaClient.ragflow",
+        "src/store/ragflow/index.ts (global store) manages ragFlowDatasets, ragFlowLoading, ragFlowError with useClientDataSWR fetch",
+        "src/store/chat/slices/ragflow/index.ts (per-conversation slice) manages ragFlowSelectedIds, ragFlowSearchResults with toggleRagFlowDataset(), clearRagFlowSelection(), searchRagFlow(), isRagFlowActive",
+        "src/features/ChatInput/ActionBar/Plus/RAGFlow/index.tsx and useRAGFlowControls.tsx implement RAGFlow submenu with checkbox items for datasets",
+        "src/features/ChatInput/ActionBar/Plus/index.tsx includes ragFlowSectionItems after knowledgeSectionItems in the items useMemo",
+        "Desktop and Mobile chat input show activation indicator when isRagFlowActive",
+        "src/locales/default/chat.ts has ragflow namespace with title, datasetsSelected, notConfigured, references, similarity, error keys",
+        "locales/zh-CN/chat.json and locales/en-US/chat.json include ragflow translations",
+        "RAGFlow submenu only visible when globalConfig.ragFlow.enabled is true",
+        "TypeScript compiles with no errors for all new files"
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Message Pipeline: contextEngineering search, RAGFlowInjector, prompt formatting, message field",
+      "priority": 3,
+      "passes": false,
+      "acceptanceCriteria": [
+        "packages/prompts/src/prompts/files/ragflow.ts exports formatRAGFlowPrompt(results, offset) with XML-wrapped numbered references",
+        "packages/context-engine/src/providers/RAGFlowInjector.ts extends BaseFirstUserContentProvider, returns null when no results, uses formatRAGFlowPrompt",
+        "packages/context-engine/src/engine/messages/MessagesEngine.ts registers RAGFlowInjector in providers list and accepts ragFlow param",
+        "packages/context-engine/src/engine/messages/types.ts adds ragFlow?: { results: RAGFlowSearchResult[], citationOffset?: number } to MessagesEngineParams",
+        "packages/types/src/message/ui/rag.ts exports RAGFlowChunk interface with chunkId, content, docId, docName, similarity",
+        "packages/types/src/message/ui/chat.ts adds ragFlowChunks?: RAGFlowChunk[] to UIChatMessage",
+        "src/services/chat/mecha/contextEngineering.ts reads ragFlowSelectedIds, calls search with last user message text, throws RAGFlowSearchError on failure",
+        "src/store/chat/slices/aiChat/actions/streamingExecutor.ts catches RAGFlowSearchError, shows error notification, blocks sending, attaches ragFlowChunks to assistant message before streaming",
+        "RAGFlowSearchError is a typed error class with cause support",
+        "Retry policy: 1 retry with 2s backoff on transient errors (timeout, 5xx), no retry on 4xx",
+        "TypeScript compiles with no errors for all modified files"
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Citation UI: collapsible reference cards, MessageContent rendering, inline citation markers",
+      "priority": 4,
+      "passes": false,
+      "acceptanceCriteria": [
+        "src/features/Conversation/Messages/components/RAGFlowChunks/index.tsx renders collapsible citation cards with Database icon, chunk excerpt (max 3 lines), doc name, similarity percentage",
+        "src/features/Conversation/Messages/Assistant/components/MessageContent.tsx renders RAGFlowChunks when message.ragFlowChunks has items",
+        "src/features/Conversation/Messages/useChatMarkdown.tsx merges ragFlowChunks into citations array with offset indexing (webSearchCitations.length + 1)",
+        "Citation cards use ChevronDown/ChevronRight toggle following FileChunks pattern",
+        "Each citation card shows: chunk content excerpt, source document name, similarity score",
+        "TypeScript compiles with no errors for all new/modified files"
+      ]
+    }
+  ],
+  "title": "RAGFlow Knowledge Base Integration"
+}

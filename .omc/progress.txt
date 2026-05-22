@@ -1,0 +1,21 @@
+RAGFlow Integration - Progress Log
+====================================
+
+Iteration 1 - Starting
+- Plan: .omc/plans/ragflow-integration.md (consensus approved by Architect + Critic)
+- Spec: .omc/specs/deep-interview-ragflow-integration.md (ambiguity: 15%)
+- 4 user stories aligned with 4 implementation phases
+- Starting with US-001: Backend Infrastructure
+
+US-001: Backend Infrastructure ✅ COMPLETED
+- Files created: src/config/ragflow.ts, src/server/services/ragflow/client.ts,
+  src/server/services/ragflow/index.ts, src/server/routers/lambda/ragflow.ts,
+  src/server/services/ragflow/index.test.ts
+- Files modified: src/server/routers/lambda/index.ts, packages/types/src/serverConfig.ts,
+  src/server/globalConfig/index.ts, src/store/serverConfig/selectors.ts
+- 4/4 unit tests passing, 0 TypeScript errors
+- Committed: 431345bedc
+- Pattern: TRPC uses authedProcedure without serverDatabase for RAGFlow
+- Pattern: linter auto-reorders enableRagFlow alphabetically in GlobalServerConfig
+
+US-002: Frontend State & UI - Starting

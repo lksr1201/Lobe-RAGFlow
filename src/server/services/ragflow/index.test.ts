@@ -15,7 +15,7 @@ vi.mock('@/config/ragflow', () => ({
 }));
 
 vi.mock('./client', async (importOriginal) => {
-  const actual = await importOriginal();
+  const actual = (await importOriginal()) as Record<string, unknown>;
   return {
     ...actual,
     RagFlowClient: vi.fn().mockImplementation(() => ({

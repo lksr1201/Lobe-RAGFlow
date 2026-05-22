@@ -1,0 +1,7 @@
+{
+  "error": "File does not exist. Note: your current working directory is /root/workspace/lobehub. Did you mean store?",
+  "retry_count": 1,
+  "timestamp": "2026-05-22T10:39:58.302Z",
+  "tool_input_preview": "{\"file_path\":\"/root/workspace/lobehub/src/features/ChatInput/store.ts\"}",
+  "tool_name": "Read"
+}

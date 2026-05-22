@@ -10,6 +10,7 @@ import {
   Brain,
   CheckIcon,
   CloudCog,
+  Database,
   FileUp,
   Globe,
   LibraryBig,
@@ -35,7 +36,11 @@ import {
 } from '@/store/agent/selectors';
 import { aiModelSelectors, aiProviderSelectors, useAiInfraStore } from '@/store/aiInfra';
 import { useFileStore } from '@/store/file';
-import { featureFlagsSelectors, useServerConfigStore } from '@/store/serverConfig';
+import {
+  featureFlagsSelectors,
+  serverConfigSelectors,
+  useServerConfigStore,
+} from '@/store/serverConfig';
 
 import { useAgentId } from '../../hooks/useAgentId';
 import { useUpdateAgentConfig } from '../../hooks/useUpdateAgentConfig';
@@ -44,6 +49,7 @@ import Action from '../components/Action';
 import { type ActionDropdownMenuItems } from '../components/ActionDropdown';
 import { useControls as useKnowledgeControls } from '../Knowledge/useControls';
 import { useMemoryEnabled } from '../Memory/useMemoryEnabled';
+import { useControls as useRAGFlowControls } from '../RAGFlow/useControls';
 import { useControls as useToolsControls } from '../Tools/useControls';
 
 const hotArea = css`
@@ -252,6 +258,7 @@ const PlusAction = memo(() => {
 
   const upload = useFileStore((s) => s.uploadChatFiles);
   const { enableKnowledgeBase } = useServerConfigStore(featureFlagsSelectors);
+  const enableRagFlow = useServerConfigStore(serverConfigSelectors.enableRagFlow);
 
   const model = useAgentStore((s) => agentByIdSelectors.getAgentModelById(agentId)(s));
   const provider = useAgentStore((s) => agentByIdSelectors.getAgentModelProviderById(agentId)(s));
@@ -277,6 +284,7 @@ const PlusAction = memo(() => {
     footer: knowledgeFooter,
     items: knowledgeItems,
   } = useKnowledgeControls({ openAttachKnowledgeModal: handleOpenKnowledge });
+  const { enabledCount: ragFlowEnabledCount, items: ragFlowItems } = useRAGFlowControls();
   const {
     autoCount: skillAutoCount,
     editPluginDrawer: skillEditPluginDrawer,
@@ -535,7 +543,18 @@ const PlusAction = memo(() => {
         ]
       : [];
 
-    return [...uploadItems, ...knowledgeSectionItems, ...capabilityItems];
+    const ragFlowSectionItems: ActionDropdownMenuItems = enableRagFlow
+      ? [
+          {
+            children: ragFlowItems,
+            icon: activeIcon(Database, ragFlowEnabledCount > 0),
+            key: 'ragflow',
+            label: renderLabelWithCount(t('ragflow.title'), ragFlowEnabledCount),
+          } as ActionDropdownMenuItems[number],
+        ]
+      : [];
+
+    return [...uploadItems, ...knowledgeSectionItems, ...ragFlowSectionItems, ...capabilityItems];
   }, [
     activeSearchOption,
     canUploadImage,
