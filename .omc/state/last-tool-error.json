@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"git push ragflow feat/ragflow-integration -u 2>&1\",\"timeout\":120000,\"description\":\"Push branch to ragflow remote\"}",
+  "error": "Exit code 128\nERROR: Repository not found.\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
+  "timestamp": "2026-05-22T08:55:55.186Z",
+  "retry_count": 2
+}
