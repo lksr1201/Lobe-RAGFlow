@@ -89,6 +89,7 @@ RUN set -e && \
     npm i -g corepack@latest && \
     corepack enable && \
     corepack use $(sed -n 's/.*"packageManager": "\(.*\)".*/\1/p' package.json) && \
+    git init && \
     pnpm i && \
     mkdir -p /deps && \
     cd /deps && \
