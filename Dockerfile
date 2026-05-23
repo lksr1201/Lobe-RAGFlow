@@ -79,6 +79,10 @@ COPY patches ./patches
 # bring in desktop workspace manifest so pnpm can resolve it
 COPY apps/desktop/src/main/package.json ./apps/desktop/src/main/package.json
 
+# Initialize git repos so pnpm prepare scripts that call git don't fail
+RUN git init && git config user.email "docker@build" && git config user.name "Docker"
+RUN git init /deps && git config --global user.email "docker@build" && git config --global user.name "Docker"
+
 RUN set -e && \
     if [ "${USE_CN_MIRROR:-false}" = "true" ]; then \
         export SENTRYCLI_CDNURL="https://npmmirror.com/mirrors/sentry-cli"; \
@@ -89,11 +93,9 @@ RUN set -e && \
     npm i -g corepack@latest && \
     corepack enable && \
     corepack use $(sed -n 's/.*"packageManager": "\(.*\)".*/\1/p' package.json) && \
-    git init && \
     pnpm i && \
     mkdir -p /deps && \
     cd /deps && \
-    git init && \
     echo '{"name":"deps","private":true}' > package.json && \
     pnpm add pg drizzle-orm
 
