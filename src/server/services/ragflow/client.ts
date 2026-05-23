@@ -37,10 +37,6 @@ export interface RAGFlowResponse<T> {
   message?: string;
 }
 
-export interface RAGFlowDatasetListData {
-  datasets: RAGFlowDataset[];
-}
-
 export interface RAGFlowSearchData {
   chunks: RAGFlowChunk[];
   total: number;
@@ -127,13 +123,11 @@ export class RagFlowClient {
   }
 
   async listDatasets(): Promise<RagFlowClientResult<RAGFlowDataset[]>> {
-    const result = await this.request<RAGFlowDatasetListData>(
-      '/api/v1/datasets?page=1&page_size=1000',
-    );
+    const result = await this.request<RAGFlowDataset[]>('/api/v1/datasets?page=1&page_size=1000');
     if (!result.success || !result.data) {
       return { error: result.error, success: false };
     }
-    return { data: result.data.datasets, success: true };
+    return { data: result.data, success: true };
   }
 
   async searchDatasets(params: RAGFlowSearchParams): Promise<RagFlowClientResult<RAGFlowChunk[]>> {
