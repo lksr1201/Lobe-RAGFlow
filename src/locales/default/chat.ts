@@ -427,6 +427,8 @@ export default {
   'ragflow.references': 'RAGFlow References',
   'ragflow.similarity': 'Similarity',
   'ragflow.title': 'RAGFlow',
+  'ragflow.crossLanguage': 'Cross-language Retrieval',
+  'ragflow.crossLanguage.desc': 'Translate query to other languages for broader results',
   'rag.referenceChunks': 'Reference Source',
   'rag.userQuery.actions.delete': 'Delete Query Rewrite',
   'rag.userQuery.actions.regenerate': 'Regenerate Query',

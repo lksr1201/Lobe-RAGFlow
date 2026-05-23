@@ -22,9 +22,22 @@ export interface RagFlowSearchChunk {
   similarity: number;
 }
 
+/** Supported cross-language retrieval target languages */
+export const RAGFLOW_CROSS_LANGUAGES = [
+  { code: 'en', label: 'English' },
+  { code: 'zh', label: '中文' },
+  { code: 'ja', label: '日本語' },
+  { code: 'fr', label: 'Français' },
+  { code: 'de', label: 'Deutsch' },
+  { code: 'es', label: 'Español' },
+  { code: 'ko', label: '한국어' },
+  { code: 'ru', label: 'Русский' },
+] as const;
+
 // ─── State ────────────────────────────────────────────────────────────────────
 
 export interface RagFlowState {
+  crossLanguages: string[];
   ragFlowSearchError: string | null;
   ragFlowSearchResults: RagFlowSearchChunk[];
   ragFlowSelectedIds: string[];
@@ -32,7 +45,9 @@ export interface RagFlowState {
 
 export interface RagFlowAction {
   clearRagFlowSelection: () => void;
+  setCrossLanguages: (langs: string[]) => void;
   setRagFlowSearchError: (error: string | null) => void;
+  toggleCrossLanguage: (code: string, enabled: boolean) => void;
   toggleRagFlowDataset: (id: string, enabled: boolean) => void;
   useFetchRagFlowDatasets: () => SWRResponse<RagFlowDataset[]>;
 }
@@ -40,6 +55,7 @@ export interface RagFlowAction {
 const FETCH_RAGFLOW_DATASETS_KEY = 'FETCH_RAGFLOW_DATASETS';
 
 const initialState: RagFlowState = {
+  crossLanguages: [],
   ragFlowSearchError: null,
   ragFlowSelectedIds: [],
   ragFlowSearchResults: [],
@@ -61,8 +77,22 @@ const store: StateCreator<RagFlowState & RagFlowAction, [['zustand/devtools', ne
     );
   },
 
+  setCrossLanguages: (langs) => {
+    set({ crossLanguages: langs }, false, 'setCrossLanguages');
+  },
+
   setRagFlowSearchError: (error) => {
     set({ ragFlowSearchError: error }, false, 'setRagFlowSearchError');
+  },
+
+  toggleCrossLanguage: (code, enabled) => {
+    const { crossLanguages } = get();
+    const nextLangs = enabled
+      ? crossLanguages.includes(code)
+        ? crossLanguages
+        : [...crossLanguages, code]
+      : crossLanguages.filter((c) => c !== code);
+    set({ crossLanguages: nextLangs }, false, 'toggleCrossLanguage');
   },
 
   toggleRagFlowDataset: (id, enabled) => {
@@ -90,6 +120,8 @@ export const refreshRagFlowDatasets = () => mutate(FETCH_RAGFLOW_DATASETS_KEY);
 // ─── Selectors ────────────────────────────────────────────────────────────────
 
 export const ragFlowSelectors = {
+  crossLanguagesCount: (s: RagFlowState) => s.crossLanguages.length,
+  isCrossLanguageEnabled: (s: RagFlowState) => s.crossLanguages.length > 0,
   isRagFlowActive: (s: RagFlowState) => s.ragFlowSelectedIds.length > 0,
   ragFlowSelectedCount: (s: RagFlowState) => s.ragFlowSelectedIds.length,
 };

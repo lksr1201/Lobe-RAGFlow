@@ -284,7 +284,11 @@ const PlusAction = memo(() => {
     footer: knowledgeFooter,
     items: knowledgeItems,
   } = useKnowledgeControls({ openAttachKnowledgeModal: handleOpenKnowledge });
-  const { enabledCount: ragFlowEnabledCount, items: ragFlowItems } = useRAGFlowControls();
+  const {
+    enabledCount: ragFlowEnabledCount,
+    footer: ragFlowFooter,
+    items: ragFlowItems,
+  } = useRAGFlowControls();
   const {
     autoCount: skillAutoCount,
     editPluginDrawer: skillEditPluginDrawer,
@@ -547,6 +551,7 @@ const PlusAction = memo(() => {
       ? [
           {
             children: ragFlowItems,
+            footer: ragFlowFooter,
             icon: activeIcon(Database, ragFlowEnabledCount > 0),
             key: 'ragflow',
             label: renderLabelWithCount(t('ragflow.title'), ragFlowEnabledCount),
@@ -575,6 +580,8 @@ const PlusAction = memo(() => {
     skillPinnedCount,
     knowledgeItems,
     knowledgeFooter,
+    ragFlowItems,
+    ragFlowFooter,
     t,
     tEditor,
     tSetting,

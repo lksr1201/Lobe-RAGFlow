@@ -1,14 +1,15 @@
 import { z } from 'zod';
 
 import { authedProcedure, router } from '@/libs/trpc/lambda';
+import { serverDatabase } from '@/libs/trpc/lambda/middleware';
 import { RagFlowService } from '@/server/services/ragflow';
 
-const ragFlowProcedure = authedProcedure.use(async (opts) => {
+const ragFlowProcedure = authedProcedure.use(serverDatabase).use(async (opts) => {
   const { ctx } = opts;
 
   return opts.next({
     ctx: {
-      ragFlowService: new RagFlowService({ userId: ctx.userId }),
+      ragFlowService: new RagFlowService({ db: ctx.serverDB, userId: ctx.userId }),
     },
   });
 });
@@ -25,6 +26,7 @@ export const ragFlowRouter = router({
   search: ragFlowProcedure
     .input(
       z.object({
+        crossLanguages: z.array(z.string()).max(8).optional(),
         datasetIds: z.array(z.string()).min(1, 'At least one dataset ID is required'),
         question: z.string().min(1, 'Question is required'),
         similarityThreshold: z.number().min(0).max(1).optional(),
@@ -33,6 +35,7 @@ export const ragFlowRouter = router({
     )
     .mutation(async ({ ctx, input }) => {
       const result = await ctx.ragFlowService.search({
+        crossLanguages: input.crossLanguages,
         dataset_ids: input.datasetIds,
         question: input.question,
         similarity_threshold: input.similarityThreshold,

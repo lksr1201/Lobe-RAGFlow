@@ -314,6 +314,7 @@ export const contextEngineering = async ({
   // Resolve RAGFlow search results if datasets are selected
   const ragFlowState = useRagFlowStore.getState();
   const ragFlowSelectedIds = ragFlowState.ragFlowSelectedIds;
+  const ragFlowCrossLanguages = ragFlowState.crossLanguages;
   let ragFlowResults: RAGFlowSearchResult[] | undefined;
 
   if (ragFlowSelectedIds.length > 0) {
@@ -328,6 +329,7 @@ export const contextEngineering = async ({
 
       const doSearch = async () =>
         ragFlowService.search({
+          crossLanguages: ragFlowCrossLanguages.length > 0 ? ragFlowCrossLanguages : undefined,
           datasetIds: ragFlowSelectedIds,
           question: searchQuery,
           topK: 5,

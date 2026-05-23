@@ -15,6 +15,7 @@ export enum RequestTrigger {
   SemanticSearch = 'semantic_search',
   SignupEmailLLMReview = 'signup_email_llm_review',
   Topic = 'topic',
+  Translation = 'translation',
   Video = 'video',
   VisualAnalysis = 'visual_analysis',
 }

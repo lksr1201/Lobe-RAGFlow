@@ -1,4 +1,4 @@
-import { chainSummaryTitle } from '@lobechat/prompts';
+import { chainSummaryTitle, chainTranslate } from '@lobechat/prompts';
 import type { UserSystemAgentConfig, UserSystemAgentConfigKey } from '@lobechat/types';
 import { RequestTrigger } from '@lobechat/types';
 import debug from 'debug';
@@ -19,6 +19,19 @@ const TOPIC_TITLE_SCHEMA = {
       title: { description: 'A concise topic title', type: 'string' },
     },
     required: ['title'],
+    type: 'object' as const,
+  },
+  strict: true,
+};
+
+const TRANSLATION_SCHEMA = {
+  name: 'translation',
+  schema: {
+    additionalProperties: false,
+    properties: {
+      translation: { description: 'The translated text', type: 'string' },
+    },
+    required: ['translation'],
     type: 'object' as const,
   },
   strict: true,
@@ -86,6 +99,51 @@ export class SystemAgentService {
       return title;
     } catch (error) {
       console.error('SystemAgentService.generateTopicTitle failed:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Translate a query string to a target language.
+   * Used for cross-language RAGFlow retrieval.
+   *
+   * @returns The translated text, or null on failure
+   */
+  async translateQuery(params: { query: string; targetLang: string }): Promise<string | null> {
+    const { query, targetLang } = params;
+
+    try {
+      const { model, provider } = await this.getTaskModelConfig('translation');
+
+      log(
+        'translateQuery: query="%s", targetLang=%s, model=%s',
+        query.slice(0, 50),
+        targetLang,
+        model,
+      );
+
+      const payload = chainTranslate(query, targetLang);
+
+      const modelRuntime = await initModelRuntimeFromDB(this.db, this.userId, provider);
+      const result = await modelRuntime.generateObject(
+        {
+          messages: payload.messages as any[],
+          model,
+          schema: TRANSLATION_SCHEMA,
+        },
+        { metadata: { trigger: RequestTrigger.Translation } },
+      );
+
+      const translation = (result as { translation?: string })?.translation?.trim();
+      if (!translation) {
+        log('translateQuery: LLM returned empty translation');
+        return null;
+      }
+
+      log('translateQuery: translated="%s"', translation.slice(0, 50));
+      return translation;
+    } catch (error) {
+      console.error('SystemAgentService.translateQuery failed:', error);
       return null;
     }
   }

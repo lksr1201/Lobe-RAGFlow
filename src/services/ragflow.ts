@@ -6,6 +6,7 @@ export class RagFlowService {
   };
 
   search = async (params: {
+    crossLanguages?: string[];
     datasetIds: string[];
     question: string;
     similarityThreshold?: number;
